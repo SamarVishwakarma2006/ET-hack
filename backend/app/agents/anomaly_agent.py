@@ -35,7 +35,7 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-ML_THRESHOLD = 0.55   # min probability to flag an ML anomaly
+ML_THRESHOLD = 0.85   # min probability to flag an ML anomaly
 SAAS_CATS = ["saas", "subscription", "license", "software", "plan"]
 CLOUD_CATS = ["cloud", "aws", "gcp", "azure", "compute", "storage"]
 
@@ -267,13 +267,47 @@ def run_detection(db: Session, scan_id: str) -> List[Anomaly]:
     all_anomalies += _ml_gcp(transactions, scan_id)                      # gcp_anomaly_model.pkl
     all_anomalies += _ml_vendor(transactions, scan_id)                   # vendor_xgb_model.pkl
 
-    # 3. Deduplicate (same type + vendor + approximate amount)
-    seen, unique = set(), []
+    # 3. Deduplicate (Max 1 anomaly per transaction, prioritize variety)
+    existing_anomalies = db.query(Anomaly).all()
+    seen_txns = set()
+    for a in existing_anomalies:
+        if a.evidence_records and len(a.evidence_records) > 0:
+            seen_txns.add(a.evidence_records[0].get("transaction_id"))
+
+    # Priority map to ensure variety in the demo dashboard (Rule-based > ML)
+    def _priority(type_):
+        priorities = {
+            "duplicate_payment": 8,
+            "idle_cloud_resource": 7,
+            "unused_subscription": 6,
+            "sla_breach": 5,
+            "cloud_anomaly": 4,
+            "fraud_detected": 3,
+            "churn_risk": 2,
+            "vendor_anomaly": 1  # Lowest priority because it flags too aggressively on demo data
+        }
+        return priorities.get(type_, 0)
+
+    txn_to_anomaly = {}
     for a in all_anomalies:
-        key = (a.type, a.vendor.lower(), round(a.affected_amount_inr, -2))
-        if key not in seen:
-            seen.add(key)
-            unique.append(a)
+        if not a.evidence_records:
+            continue
+        txn_id = a.evidence_records[0].get("transaction_id")
+        
+        # Skip if this transaction already has an anomaly in the database
+        if txn_id in seen_txns:
+            continue
+            
+        # Keep the anomaly with the highest priority score
+        if txn_id not in txn_to_anomaly:
+            txn_to_anomaly[txn_id] = a
+        else:
+            p_new = _priority(a.type)
+            p_old = _priority(txn_to_anomaly[txn_id].type)
+            if p_new > p_old:
+                txn_to_anomaly[txn_id] = a
+
+    unique = list(txn_to_anomaly.values())
 
     # 4. Persist
     for a in unique:

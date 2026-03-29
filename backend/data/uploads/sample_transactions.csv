@@ -1,21 +1,203 @@
-transaction_id,vendor,amount_inr,date,category
-TXN-001,Infosys BPO,462000,2024-10-26,Professional Services
-TXN-002,Infosys BPO,462000,2024-10-27,Professional Services
-TXN-003,Amazon Web Services,87500,2024-10-20,Cloud
-TXN-004,Amazon Web Services,92000,2024-10-21,Cloud
-TXN-005,Adobe Creative Cloud,45000,2024-10-01,SaaS Subscription
-TXN-006,Adobe Creative Cloud,45000,2024-10-01,SaaS Subscription
-TXN-007,Slack Technologies,22000,2024-10-05,SaaS Subscription
-TXN-008,Netflix Business,7800,2024-10-10,SaaS Subscription
-TXN-009,Google Cloud Platform,135000,2024-10-15,Cloud
-TXN-010,Microsoft Azure,68000,2024-10-18,Cloud
-TXN-011,Zoom Video,12400,2024-09-30,SaaS Subscription
-TXN-012,Zoom Video,12400,2024-10-31,SaaS Subscription
-TXN-013,Salesforce CRM,310000,2024-10-22,SaaS Subscription
-TXN-014,Oracle License,890000,2024-10-23,Software License
-TXN-015,Uber Business,85000,2024-10-24,Travel
-TXN-016,PayPal International,123405,2024-10-25,Payment Gateway
-TXN-017,HubSpot Marketing,34500,2024-10-11,SaaS Subscription
-TXN-018,Dropbox Business,18900,2024-10-12,SaaS Subscription
-TXN-019,Datadog Monitoring,56000,2024-10-13,Cloud
-TXN-020,GitHub Enterprise,29000,2024-10-14,SaaS Subscription
+transaction_id,vendor,amount_inr,date,category,status
+TXN1,Adobe,487241,2025-02-15,travel,paid
+TXN2,Uber,111564,2025-01-05,cloud,paid
+TXN3,Salesforce,291564,2025-02-09,travel,paid
+TXN4,Amazon AWS,233545,2025-01-08,travel,paid
+TXN5,Uber,494378,2025-01-12,cloud,paid
+TXN6,Infosys BPO,218569,2025-01-08,invoice,paid
+TXN7,Uber,404823,2025-01-06,invoice,paid
+TXN8,Amazon AWS,122308,2025-02-01,invoice,paid
+TXN9,Adobe,392960,2025-02-04,saas,paid
+TXN10,Google Workspace,111507,2025-02-28,subscription,paid
+TXN11,Amazon AWS,210440,2025-01-20,travel,paid
+TXN12,Adobe,463072,2025-02-07,subscription,paid
+TXN13,Netflix,311768,2025-03-07,travel,paid
+TXN14,Slack,203748,2025-01-17,saas,paid
+TXN15,Slack,357974,2025-01-07,subscription,paid
+TXN16,Google Workspace,390470,2025-03-12,saas,paid
+TXN17,Google Workspace,403765,2025-03-30,subscription,paid
+TXN18,Infosys BPO,164392,2025-01-26,invoice,paid
+TXN19,Salesforce,379528,2025-02-10,subscription,paid
+TXN20,Google Workspace,344420,2025-03-13,cloud,paid
+TXN21,Uber,121877,2025-03-16,saas,paid
+TXN22,Google Workspace,482460,2025-02-13,saas,paid
+TXN23,Adobe,409420,2025-02-25,saas,paid
+TXN24,Slack,346711,2025-01-05,saas,paid
+TXN25,Amazon AWS,384883,2025-01-05,cloud,paid
+TXN26,Slack,256701,2025-01-20,saas,paid
+TXN27,Uber,410000,2025-03-23,invoice,paid
+TXN28,Slack,258511,2025-03-17,cloud,paid
+TXN29,Netflix,401081,2025-01-11,invoice,paid
+TXN30,Google Workspace,243103,2025-02-17,saas,paid
+TXN31,Netflix,184376,2025-03-03,invoice,paid
+TXN32,Adobe,218046,2025-03-12,subscription,paid
+TXN33,Salesforce,64017,2025-03-10,travel,paid
+TXN34,Infosys BPO,485444,2025-02-09,saas,paid
+TXN35,Amazon AWS,61222,2025-02-18,saas,paid
+TXN36,Slack,203183,2025-02-06,cloud,paid
+TXN37,Uber,455410,2025-01-04,subscription,paid
+TXN38,Slack,168013,2025-02-02,saas,paid
+TXN39,Amazon AWS,86448,2025-01-21,saas,paid
+TXN40,Adobe,267572,2025-02-25,invoice,paid
+TXN41,Amazon AWS,236465,2025-02-28,invoice,paid
+TXN42,Amazon AWS,226071,2025-03-03,saas,paid
+TXN43,Adobe,63240,2025-02-08,subscription,paid
+TXN44,Slack,138182,2025-02-26,invoice,paid
+TXN45,Google Workspace,407925,2025-02-08,cloud,paid
+TXN46,Google Workspace,292669,2025-02-20,cloud,paid
+TXN47,Adobe,137395,2025-03-02,cloud,paid
+TXN48,Amazon AWS,485174,2025-02-04,saas,paid
+TXN49,Adobe,278693,2025-02-01,invoice,paid
+TXN50,Infosys BPO,351306,2025-01-22,saas,paid
+TXN51,Google Workspace,193279,2025-02-24,cloud,paid
+TXN52,Amazon AWS,395520,2025-01-21,invoice,paid
+TXN53,Infosys BPO,317771,2025-01-26,saas,paid
+TXN54,Slack,70782,2025-01-29,subscription,paid
+TXN55,Amazon AWS,451690,2025-03-15,saas,paid
+TXN56,Infosys BPO,330137,2025-02-05,saas,paid
+TXN57,Infosys BPO,303280,2025-03-31,saas,paid
+TXN58,Google Workspace,102990,2025-02-06,saas,paid
+TXN59,Uber,444032,2025-02-09,travel,paid
+TXN60,Adobe,372206,2025-02-16,invoice,paid
+TXN61,Netflix,262930,2025-02-17,saas,paid
+TXN62,Infosys BPO,392520,2025-02-01,invoice,paid
+TXN63,Salesforce,304748,2025-01-30,saas,paid
+TXN64,Salesforce,60311,2025-02-19,travel,paid
+TXN65,Adobe,391936,2025-01-09,invoice,paid
+TXN66,Infosys BPO,412313,2025-02-22,invoice,paid
+TXN67,Amazon AWS,354697,2025-02-13,subscription,paid
+TXN68,Amazon AWS,328160,2025-01-08,invoice,paid
+TXN69,Slack,254902,2025-03-18,invoice,paid
+TXN70,Google Workspace,480106,2025-02-08,invoice,paid
+TXN71,Netflix,110416,2025-02-19,invoice,paid
+TXN72,Uber,9960,2025-03-27,subscription,paid
+TXN73,Google Workspace,364659,2025-02-02,invoice,paid
+TXN74,Salesforce,224071,2025-01-01,cloud,paid
+TXN75,Infosys BPO,250841,2025-03-10,subscription,paid
+TXN76,Google Workspace,345538,2025-04-01,saas,paid
+TXN77,Google Workspace,327758,2025-02-27,invoice,paid
+TXN78,Amazon AWS,447627,2025-03-16,subscription,paid
+TXN79,Salesforce,496802,2025-03-05,subscription,paid
+TXN80,Google Workspace,211412,2025-03-31,saas,paid
+TXN81,Netflix,347412,2025-01-06,subscription,paid
+TXN82,Amazon AWS,444298,2025-03-23,travel,paid
+TXN83,Google Workspace,133414,2025-01-26,saas,paid
+TXN84,Slack,189991,2025-02-13,invoice,paid
+TXN85,Adobe,119369,2025-03-09,invoice,paid
+TXN86,Amazon AWS,108217,2025-03-19,cloud,paid
+TXN87,Google Workspace,172234,2025-03-19,saas,paid
+TXN88,Google Workspace,427209,2025-03-15,travel,paid
+TXN89,Salesforce,67934,2025-01-14,travel,paid
+TXN90,Infosys BPO,62194,2025-02-07,saas,paid
+TXN91,Slack,254524,2025-01-27,subscription,paid
+TXN92,Infosys BPO,68565,2025-02-09,cloud,paid
+TXN93,Adobe,71990,2025-01-06,saas,paid
+TXN94,Amazon AWS,343638,2025-03-17,invoice,paid
+TXN95,Salesforce,172002,2025-01-11,invoice,paid
+TXN96,Infosys BPO,96909,2025-01-06,subscription,paid
+TXN97,Salesforce,390723,2025-03-05,travel,paid
+TXN98,Netflix,466342,2025-02-13,subscription,paid
+TXN99,Google Workspace,2123,2025-03-30,invoice,paid
+TXN100,Uber,253549,2025-01-05,subscription,paid
+TXN101,Slack,497309,2025-03-10,subscription,paid
+TXN102,Slack,55752,2025-02-24,cloud,paid
+TXN103,Uber,32436,2025-02-05,subscription,paid
+TXN104,Infosys BPO,360215,2025-01-10,saas,paid
+TXN105,Slack,336451,2025-03-29,invoice,paid
+TXN106,Salesforce,408112,2025-01-11,cloud,paid
+TXN107,Infosys BPO,417233,2025-02-11,saas,paid
+TXN108,Adobe,485372,2025-01-18,cloud,paid
+TXN109,Slack,56554,2025-01-08,saas,paid
+TXN110,Slack,367796,2025-01-06,cloud,paid
+TXN111,Salesforce,477197,2025-03-14,travel,paid
+TXN112,Google Workspace,488486,2025-01-23,travel,paid
+TXN113,Uber,470943,2025-01-10,saas,paid
+TXN114,Amazon AWS,286115,2025-03-21,cloud,paid
+TXN115,Uber,150124,2025-02-02,cloud,paid
+TXN116,Slack,299148,2025-02-16,subscription,paid
+TXN117,Infosys BPO,80369,2025-01-26,subscription,paid
+TXN118,Netflix,388734,2025-02-18,invoice,paid
+TXN119,Adobe,376550,2025-02-13,saas,paid
+TXN120,Netflix,219617,2025-02-20,travel,paid
+TXN121,Google Workspace,27196,2025-02-09,saas,paid
+TXN122,Adobe,296609,2025-01-18,invoice,paid
+TXN123,Infosys BPO,404065,2025-02-15,subscription,paid
+TXN124,Infosys BPO,267892,2025-02-23,travel,paid
+TXN125,Google Workspace,142717,2025-02-11,invoice,paid
+TXN126,Amazon AWS,291309,2025-02-23,cloud,paid
+TXN127,Netflix,412878,2025-02-05,travel,paid
+TXN128,Infosys BPO,292590,2025-02-12,travel,paid
+TXN129,Adobe,129162,2025-02-20,invoice,paid
+TXN130,Google Workspace,79553,2025-02-05,saas,paid
+TXN131,Uber,238376,2025-03-23,travel,paid
+TXN132,Salesforce,163431,2025-01-11,saas,paid
+TXN133,Adobe,117909,2025-03-19,saas,paid
+TXN134,Netflix,432071,2025-02-04,travel,paid
+TXN135,Uber,127378,2025-01-04,saas,paid
+TXN136,Amazon AWS,406113,2025-01-11,cloud,paid
+TXN137,Adobe,192401,2025-03-06,subscription,paid
+TXN138,Slack,487950,2025-03-18,saas,paid
+TXN139,Amazon AWS,252179,2025-01-04,subscription,paid
+TXN140,Netflix,304751,2025-02-28,invoice,paid
+TXN141,Amazon AWS,204946,2025-01-15,travel,paid
+TXN142,Google Workspace,157927,2025-01-29,invoice,paid
+TXN143,Google Workspace,69048,2025-01-10,invoice,paid
+TXN144,Infosys BPO,169532,2025-01-29,invoice,paid
+TXN145,Google Workspace,141258,2025-02-21,travel,paid
+TXN146,Amazon AWS,331365,2025-01-10,saas,paid
+TXN147,Uber,422996,2025-03-04,travel,paid
+TXN148,Netflix,441841,2025-03-04,invoice,paid
+TXN149,Infosys BPO,412093,2025-02-09,subscription,paid
+TXN150,Salesforce,124109,2025-03-28,cloud,paid
+TXN151,Google Workspace,50739,2025-01-01,cloud,paid
+TXN152,Netflix,453301,2025-03-19,travel,paid
+TXN153,Google Workspace,132514,2025-01-13,cloud,paid
+TXN154,Netflix,433477,2025-03-27,invoice,paid
+TXN155,Slack,302917,2025-01-28,invoice,paid
+TXN156,Uber,220396,2025-01-08,cloud,paid
+TXN157,Google Workspace,385525,2025-03-11,subscription,paid
+TXN158,Amazon AWS,223863,2025-01-12,travel,paid
+TXN159,Adobe,370497,2025-03-16,saas,paid
+TXN160,Uber,156329,2025-04-01,saas,paid
+TXN161,Salesforce,358769,2025-01-16,travel,paid
+TXN162,Adobe,326289,2025-01-12,travel,paid
+TXN163,Google Workspace,28090,2025-01-22,travel,paid
+TXN164,Slack,369306,2025-02-24,cloud,paid
+TXN165,Google Workspace,268187,2025-02-02,travel,paid
+TXN166,Netflix,266609,2025-02-09,cloud,paid
+TXN167,Amazon AWS,484121,2025-02-27,cloud,paid
+TXN168,Uber,42275,2025-03-05,travel,paid
+TXN169,Adobe,402090,2025-01-09,cloud,paid
+TXN170,Google Workspace,482424,2025-01-06,saas,paid
+TXN171,Uber,339198,2025-03-30,cloud,paid
+TXN172,Salesforce,433794,2025-02-21,saas,paid
+TXN173,Google Workspace,463500,2025-01-08,subscription,paid
+TXN174,Slack,476115,2025-02-11,subscription,paid
+TXN175,Netflix,27642,2025-04-01,subscription,paid
+TXN176,Uber,398093,2025-01-22,cloud,paid
+TXN177,Slack,459686,2025-01-11,invoice,paid
+TXN178,Netflix,144332,2025-01-01,travel,paid
+TXN179,Infosys BPO,196450,2025-02-18,invoice,paid
+TXN180,Salesforce,364115,2025-01-07,subscription,paid
+TXN181,Salesforce,58516,2025-01-10,saas,paid
+TXN182,Amazon AWS,487144,2025-02-20,invoice,paid
+TXN183,Salesforce,491132,2025-03-21,cloud,paid
+TXN184,Netflix,231435,2025-02-09,travel,paid
+TXN185,Google Workspace,328380,2025-01-26,saas,paid
+TXN186,Google Workspace,306961,2025-03-30,subscription,paid
+TXN187,Infosys BPO,140716,2025-02-27,invoice,paid
+TXN188,Infosys BPO,133876,2025-02-02,travel,paid
+TXN189,Amazon AWS,327780,2025-01-28,invoice,paid
+TXN190,Slack,209239,2025-02-21,travel,paid
+TXN191,Adobe,255836,2025-03-08,invoice,paid
+TXN192,Google Workspace,202433,2025-03-24,cloud,paid
+TXN193,Salesforce,160481,2025-02-12,invoice,paid
+TXN194,Netflix,113756,2025-03-08,subscription,paid
+TXN195,Salesforce,171840,2025-01-25,invoice,paid
+TXN196,Adobe,361482,2025-01-12,travel,paid
+TXN197,Slack,55365,2025-01-07,invoice,paid
+TXN198,Netflix,433546,2025-01-16,cloud,paid
+TXN199,Salesforce,97421,2025-02-01,subscription,paid
+TXN200,Google Workspace,70866,2025-03-13,invoice,paid
+TXN_DUP_1,Infosys BPO,462000,2025-02-10,invoice,paid
+TXN_DUP_2,Infosys BPO,462000,2025-02-15,invoice,paid

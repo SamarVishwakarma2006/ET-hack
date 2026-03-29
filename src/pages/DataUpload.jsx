@@ -10,6 +10,23 @@ export default function DataUpload() {
   const fileRef = useRef(null)
   const { uploadAndScan, isScanning, error } = useStore()
   const [result, setResult] = useState(null)
+  const [isResetting, setIsResetting] = useState(false)
+
+  const handleReset = async () => {
+    if (!window.confirm("Are you sure you want to delete all uploaded data and clear the database?")) return;
+    setIsResetting(true);
+    try {
+      await fetch('http://localhost:8000/api/reset', { method: 'DELETE' });
+      setUploadedFiles([]);
+      setResult(null);
+      alert("Database and uploaded files successfully deleted from the server.");
+    } catch (e) {
+      console.error(e);
+      alert("Failed to reset database.");
+    } finally {
+      setIsResetting(false);
+    }
+  }
 
   const handleFiles = async (files) => {
     const fileArr = Array.from(files)
@@ -48,7 +65,26 @@ export default function DataUpload() {
 
   return (
     <div className="main-content">
-      <TopBar title="Data Upload" />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <TopBar title="Data Upload" />
+        <button 
+          onClick={handleReset} 
+          disabled={isResetting}
+          style={{ 
+            marginRight: 24, 
+            padding: '8px 16px', 
+            background: 'var(--danger-bg)', 
+            color: 'var(--danger)', 
+            border: '1px solid #fecaca', 
+            borderRadius: 8, 
+            fontWeight: 600,
+            cursor: isResetting ? 'not-allowed' : 'pointer',
+            opacity: isResetting ? 0.7 : 1
+          }}
+        >
+          {isResetting ? "Deleting..." : "Delete All Uploaded Data"}
+        </button>
+      </div>
       <div className="page-content fade-in">
 
         {/* Upload Zone */}

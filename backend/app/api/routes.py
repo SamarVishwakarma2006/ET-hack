@@ -107,7 +107,12 @@ async def get_actions(
     query = db.query(ActionLog)
     if status:
         query = query.filter(ActionLog.status == status)
-    return query.order_by(ActionLog.created_at.desc()).limit(limit).all()
+        
+    from sqlalchemy import nullslast
+    return query.order_by(
+        nullslast(ActionLog.executed_at.desc()),
+        ActionLog.created_at.desc()
+    ).limit(limit).all()
 
 
 # ── Approval Queue ─────────────────────────────────────────────────────────

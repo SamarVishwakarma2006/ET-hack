@@ -38,23 +38,28 @@ export default function Home() {
   const savingsBreakdown = [
     {
       label: 'Duplicate',
-      amount: anomalies.filter(a => a.type === 'duplicate_payment').reduce((s, a) => s + a.affected_amount_inr, 0),
+      amount: anomalies.filter(a => a.type === 'duplicate_payment').reduce((s, a) => s + (a.savings_inr || 0), 0),
       color: '#93c5fd',
     },
     {
       label: 'SaaS',
-      amount: anomalies.filter(a => ['unused_subscription', 'churn_risk'].includes(a.type)).reduce((s, a) => s + a.affected_amount_inr, 0),
+      amount: anomalies.filter(a => ['unused_subscription', 'churn_risk'].includes(a.type)).reduce((s, a) => s + (a.savings_inr || 0), 0),
       color: '#6ee7b7',
     },
     {
       label: 'Cloud',
-      amount: anomalies.filter(a => ['idle_cloud_resource', 'cloud_anomaly'].includes(a.type)).reduce((s, a) => s + a.affected_amount_inr, 0),
+      amount: anomalies.filter(a => ['idle_cloud_resource', 'cloud_anomaly'].includes(a.type)).reduce((s, a) => s + (a.savings_inr || 0), 0),
       color: '#34d399',
     },
     {
       label: 'Fraud',
-      amount: anomalies.filter(a => a.type === 'fraud_detected').reduce((s, a) => s + a.affected_amount_inr, 0),
+      amount: anomalies.filter(a => a.type === 'fraud_detected').reduce((s, a) => s + (a.savings_inr || 0), 0),
       color: '#fca5a5',
+    },
+    {
+      label: 'Vendor',
+      amount: anomalies.filter(a => ['vendor_anomaly', 'sla_breach'].includes(a.type)).reduce((s, a) => s + (a.savings_inr || 0), 0),
+      color: '#c4b5fd',
     },
   ]
   const maxBreakdownAmt = Math.max(...savingsBreakdown.map(b => b.amount), 1)
