@@ -1,82 +1,73 @@
 import React, { useState } from 'react'
 import TopBar from '../components/TopBar'
-import { BarChart2, FileText, TrendingUp, AlertTriangle, Download, Calendar, Filter } from 'lucide-react'
-
-const reportTypes = [
-  {
-    id: 1,
-    icon: BarChart2,
-    label: 'Cost Savings Report',
-    desc: 'Comprehensive breakdown of all savings achieved via AI-recommended actions.',
-    iconBg: '#eff6ff',
-    iconColor: '#2563eb',
-    period: 'Monthly',
-    items: 28,
-  },
-  {
-    id: 2,
-    icon: AlertTriangle,
-    label: 'Anomaly Summary Report',
-    desc: 'A full log of detected anomalies, their severity, status, and resolutions.',
-    iconBg: '#fff7ed',
-    iconColor: '#ea580c',
-    period: 'Weekly',
-    items: 45,
-  },
-  {
-    id: 3,
-    icon: TrendingUp,
-    label: 'Spend Trend Analysis',
-    desc: 'Month-over-month spend trends per vendor, category, and business unit.',
-    iconBg: '#f0fdf4',
-    iconColor: '#16a34a',
-    period: 'Monthly',
-    items: 12,
-  },
-  {
-    id: 4,
-    icon: FileText,
-    label: 'Vendor Invoice Audit',
-    desc: 'Automated audit of vendor invoices for discrepancies and overcharges.',
-    iconBg: '#f5f3ff',
-    iconColor: '#7c3aed',
-    period: 'Quarterly',
-    items: 7,
-  },
-  {
-    id: 5,
-    icon: FileText,
-    label: 'Approval Actions Log',
-    desc: 'Detailed log of all approved and rejected AI-recommended cost actions.',
-    iconBg: '#fef2f2',
-    iconColor: '#dc2626',
-    period: 'Weekly',
-    items: 84,
-  },
-  {
-    id: 6,
-    icon: BarChart2,
-    label: 'SaaS Subscription Report',
-    desc: 'Overview of active SaaS tools, license utilization, and renewal dates.',
-    iconBg: '#fffbeb',
-    iconColor: '#d97706',
-    period: 'Monthly',
-    items: 19,
-  },
-]
-
-const recentReports = [
-  { name: 'Cost_Savings_Report_Oct24.pdf',   date: 'Oct 28, 2024', size: '1.2 MB' },
-  { name: 'Anomaly_Summary_Oct24.pdf',        date: 'Oct 25, 2024', size: '843 KB' },
-  { name: 'Spend_Trend_Analysis_Q3_2024.pdf', date: 'Oct 01, 2024', size: '2.4 MB' },
-]
+import { BarChart2, FileText, TrendingUp, AlertTriangle, Download, Calendar, Filter, RefreshCw } from 'lucide-react'
+import useStore from '../store/useStore'
 
 export default function Reports() {
+  const { metrics, anomalies, actions, runScan, isScanning, resetAll } = useStore()
   const [generating, setGenerating] = useState(null)
+
+  const reportTypes = [
+    {
+      id: 1, icon: BarChart2, label: 'Cost Savings Report',
+      desc: 'Breakdown of all savings achieved via AI-recommended actions.',
+      iconBg: '#eff6ff', iconColor: '#2563eb', period: 'Monthly',
+      items: actions.filter(a => a.status === 'executed').length,
+    },
+    {
+      id: 2, icon: AlertTriangle, label: 'Anomaly Summary Report',
+      desc: 'Full log of detected anomalies, severity, status, and resolutions.',
+      iconBg: '#fff7ed', iconColor: '#ea580c', period: 'Weekly',
+      items: anomalies.length,
+    },
+    {
+      id: 3, icon: TrendingUp, label: 'Spend Trend Analysis',
+      desc: 'Month-over-month spend trends per vendor and category.',
+      iconBg: '#f0fdf4', iconColor: '#16a34a', period: 'Monthly',
+      items: [...new Set(anomalies.map(a => a.vendor))].length,
+    },
+    {
+      id: 4, icon: FileText, label: 'Vendor Invoice Audit',
+      desc: 'Automated audit of vendor transactions for anomalies.',
+      iconBg: '#f5f3ff', iconColor: '#7c3aed', period: 'Quarterly',
+      items: [...new Set(anomalies.map(a => a.vendor))].length,
+    },
+    {
+      id: 5, icon: FileText, label: 'Approval Actions Log',
+      desc: 'Detailed log of all approved and rejected AI-recommended actions.',
+      iconBg: '#fef2f2', iconColor: '#dc2626', period: 'Weekly',
+      items: actions.length,
+    },
+    {
+      id: 6, icon: BarChart2, label: 'ML Model Score Report',
+      desc: 'Confidence scores and model attribution for all flagged anomalies.',
+      iconBg: '#fffbeb', iconColor: '#d97706', period: 'Monthly',
+      items: anomalies.filter(a => a.confidence > 0.7).length,
+    },
+  ]
 
   const handleGenerate = (id) => {
     setGenerating(id)
-    setTimeout(() => setGenerating(null), 2000)
+    // Simulate report generation (in production: call /api/reports)
+    const data = reportTypes.find(r => r.id === id)
+    const csvContent = id === 2
+      ? ['anomaly_id,type,vendor,amount,severity,confidence,status',
+         ...anomalies.map(a => `${a.anomaly_id},${a.type},${a.vendor},${a.affected_amount_inr},${a.severity},${a.confidence},${a.status}`)
+        ].join('\n')
+      : ['id,vendor,action,savings,status',
+         ...actions.map(a => `${a.id},${a.vendor},${a.action_type},${a.savings_inr},${a.status}`)
+        ].join('\n')
+
+    setTimeout(() => {
+      const blob = new Blob([csvContent], { type: 'text/csv' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${data.label.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`
+      link.click()
+      URL.revokeObjectURL(url)
+      setGenerating(null)
+    }, 1500)
   }
 
   return (
@@ -84,32 +75,52 @@ export default function Reports() {
       <TopBar title="Reports" />
       <div className="page-content fade-in">
 
-        {/* Page header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="font-bold" style={{ fontSize: 16 }}>Available Reports</h2>
-            <div className="text-sm text-muted mt-2">Generate and download AI-powered financial reports</div>
+        {/* Live Metrics Summary */}
+        <div className="card mb-6">
+          <h2 className="font-bold mb-4" style={{ fontSize: 15 }}>📊 Live System Summary</h2>
+          <div className="grid-3">
+            {[
+              { label: 'Total Detected Exposure', value: `₹${Math.round(metrics.total_savings_inr || 0).toLocaleString('en-IN')}`, color: 'var(--danger)' },
+              { label: 'Anomalies Detected', value: metrics.anomalies_detected || 0, color: 'var(--warning)' },
+              { label: 'Actions Executed', value: metrics.actions_taken || 0, color: 'var(--success)' },
+              { label: 'Pending Approvals', value: metrics.pending_approvals || 0, color: 'var(--primary)' },
+              { label: 'High Severity', value: metrics.high_severity || 0, color: 'var(--danger)' },
+              { label: 'Recovered (₹)', value: `₹${Math.round(metrics.recovered_inr || 0).toLocaleString('en-IN')}`, color: 'var(--success)' },
+            ].map(({ label, value, color }) => (
+              <div key={label} style={{ padding: '12px 0' }}>
+                <div style={{ fontSize: 22, fontWeight: 800, color }}>{value}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</div>
+              </div>
+            ))}
           </div>
-          <div className="flex items-center gap-2">
-            <button className="btn btn-outline btn-sm" id="filter-reports-btn">
-              <Filter size={13} />
-              Filter
+          <div className="flex gap-2 mt-4">
+            <button className="btn btn-primary btn-sm" id="rescan-btn" onClick={runScan} disabled={isScanning}>
+              <RefreshCw size={13} />
+              {isScanning ? 'Scanning…' : 'Re-run Scan'}
             </button>
-            <button className="btn btn-outline btn-sm" id="calendar-btn">
-              <Calendar size={13} />
-              Date Range
+            <button className="btn btn-outline btn-sm" id="reset-btn" onClick={resetAll}>
+              Reset Demo Data
             </button>
           </div>
         </div>
 
-        {/* Report Cards Grid */}
-        <div className="grid-3 mb-6">
+        {/* Page header */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="font-bold" style={{ fontSize: 16 }}>Available Reports</h2>
+            <div className="text-sm text-muted mt-2">Generate and download AI-powered financial reports (CSV)</div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="btn btn-outline btn-sm" id="filter-reports-btn"><Filter size={13} /> Filter</button>
+            <button className="btn btn-outline btn-sm" id="calendar-btn"><Calendar size={13} /> Date Range</button>
+          </div>
+        </div>
+
+        {/* Report Cards */}
+        <div className="grid-3">
           {reportTypes.map(r => (
             <div className="report-card" key={r.id} id={`report-card-${r.id}`}>
-              <div
-                className="report-card-icon"
-                style={{ background: r.iconBg, color: r.iconColor }}
-              >
+              <div className="report-card-icon" style={{ background: r.iconBg, color: r.iconColor }}>
                 <r.icon size={22} />
               </div>
               <div className="report-card-title">{r.label}</div>
@@ -120,55 +131,16 @@ export default function Reports() {
                   <span className="text-sm text-muted">{r.items} records</span>
                 </div>
                 <button
-                  className={`btn btn-primary btn-sm`}
+                  className="btn btn-primary btn-sm"
                   id={`generate-report-${r.id}`}
                   onClick={() => handleGenerate(r.id)}
                   disabled={generating === r.id}
                 >
-                  {generating === r.id ? (
-                    'Generating…'
-                  ) : (
-                    <>
-                      <Download size={12} />
-                      Generate
-                    </>
-                  )}
+                  {generating === r.id ? 'Generating…' : <><Download size={12} /> Generate</>}
                 </button>
               </div>
             </div>
           ))}
-        </div>
-
-        {/* Recent Reports */}
-        <div className="card">
-          <h2 className="font-bold mb-4" style={{ fontSize: 15 }}>Recent Reports</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {recentReports.map((r, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3"
-                style={{
-                  padding: '12px 14px',
-                  border: '1px solid var(--border)',
-                  borderRadius: 8,
-                  background: 'var(--border-light)',
-                }}
-              >
-                <FileText size={18} color="var(--danger)" />
-                <div style={{ flex: 1 }}>
-                  <div className="font-semibold" style={{ fontSize: 13 }}>{r.name}</div>
-                  <div className="text-sm text-muted">{r.date} · {r.size}</div>
-                </div>
-                <button
-                  className="btn btn-outline btn-sm"
-                  id={`download-${i}`}
-                >
-                  <Download size={12} />
-                  Download
-                </button>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </div>

@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Project specific
+.env
+*.db
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep

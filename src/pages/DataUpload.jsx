@@ -1,43 +1,50 @@
-import React, { useState, useRef } from 'react'
+import React, { useState } from 'react'
 import TopBar from '../components/TopBar'
-import { Upload, FileText, CheckCircle, X, AlertCircle, CloudUpload } from 'lucide-react'
-
-const sampleFiles = [
-  { name: 'transactions_oct24.csv', size: '2.4 MB', status: 'success', date: 'Oct 28, 2024' },
-  { name: 'infosys_invoices.xlsx',  size: '1.1 MB', status: 'success', date: 'Oct 27, 2024' },
-  { name: 'aws_billing.csv',         size: '890 KB', status: 'error',   date: 'Oct 25, 2024' },
-]
+import { Upload, FileText, CheckCircle, X, AlertCircle, CloudUpload, Zap } from 'lucide-react'
+import { useRef } from 'react'
+import useStore from '../store/useStore'
 
 export default function DataUpload() {
   const [dragging, setDragging] = useState(false)
-  const [uploadedFiles, setUploadedFiles] = useState(sampleFiles)
-  const [uploading, setUploading] = useState(false)
+  const [uploadedFiles, setUploadedFiles] = useState([])
   const fileRef = useRef(null)
+  const { uploadAndScan, isScanning, error } = useStore()
+  const [result, setResult] = useState(null)
+
+  const handleFiles = async (files) => {
+    const fileArr = Array.from(files)
+    const localFiles = fileArr.map(f => ({
+      name: f.name,
+      size: `${(f.size / 1024).toFixed(0)} KB`,
+      status: 'uploading',
+      date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+    }))
+    setUploadedFiles(prev => [...localFiles, ...prev])
+
+    try {
+      const res = await uploadAndScan(fileArr)
+      setResult(res)
+      setUploadedFiles(prev =>
+        prev.map((f, i) =>
+          i < localFiles.length ? { ...f, status: 'success' } : f
+        )
+      )
+    } catch (err) {
+      setUploadedFiles(prev =>
+        prev.map((f, i) =>
+          i < localFiles.length ? { ...f, status: 'error' } : f
+        )
+      )
+    }
+  }
 
   const handleDrop = (e) => {
     e.preventDefault()
     setDragging(false)
-    const files = Array.from(e.dataTransfer.files)
-    handleFiles(files)
+    handleFiles(e.dataTransfer.files)
   }
 
-  const handleFiles = (files) => {
-    setUploading(true)
-    setTimeout(() => {
-      const newFiles = files.map(f => ({
-        name: f.name,
-        size: `${(f.size / 1024).toFixed(0)} KB`,
-        status: 'success',
-        date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
-      }))
-      setUploadedFiles(prev => [...newFiles, ...prev])
-      setUploading(false)
-    }, 1800)
-  }
-
-  const removeFile = (idx) => {
-    setUploadedFiles(prev => prev.filter((_, i) => i !== idx))
-  }
+  const removeFile = (idx) => setUploadedFiles(prev => prev.filter((_, i) => i !== idx))
 
   return (
     <div className="main-content">
@@ -60,44 +67,91 @@ export default function DataUpload() {
             ref={fileRef}
             type="file"
             multiple
-            accept=".csv,.xlsx,.xls,.pdf"
+            accept=".csv,.json"
             style={{ display: 'none' }}
-            onChange={(e) => handleFiles(Array.from(e.target.files))}
+            onChange={(e) => handleFiles(e.target.files)}
             id="file-input"
           />
           <div className="upload-zone-icon">
             <CloudUpload size={26} />
           </div>
-          {uploading ? (
+          {isScanning ? (
             <div>
-              <div className="font-semibold mb-2" style={{ fontSize: 15 }}>Uploading…</div>
-              <div className="text-sm text-muted">Processing your file, please wait</div>
+              <div className="font-semibold mb-2" style={{ fontSize: 15 }}>
+                <span style={{ animation: 'pulse 1s infinite', display: 'inline-block' }}>🤖</span>
+                {' '}AI Pipeline Running…
+              </div>
+              <div className="text-sm text-muted">Ingestion → Detection → Decision → Action</div>
             </div>
           ) : (
             <div>
               <div className="font-semibold mb-2" style={{ fontSize: 15 }}>
                 Drop files here or <span style={{ color: 'var(--primary)', cursor: 'pointer' }}>browse</span>
               </div>
-              <div className="text-sm text-muted">Supports CSV, XLSX, XLS, PDF — max 50 MB</div>
+              <div className="text-sm text-muted">Supports CSV, JSON — max 50 MB</div>
             </div>
           )}
         </div>
 
+        {/* Pipeline stages */}
+        {isScanning && (
+          <div className="card mb-6 fade-in">
+            <h2 className="font-bold mb-4" style={{ fontSize: 14 }}>🔄 Pipeline Progress</h2>
+            <div style={{ display: 'flex', gap: 0, alignItems: 'center' }}>
+              {['Ingestion', 'Detection', 'Decision (LLM)', 'Action'].map((step, i) => (
+                <React.Fragment key={step}>
+                  <div style={{
+                    flex: 1, padding: '8px 12px', borderRadius: 8,
+                    background: 'var(--primary-bg)', border: '1px solid var(--primary)',
+                    textAlign: 'center', fontSize: 12.5, fontWeight: 600, color: 'var(--primary)',
+                    animation: 'pulse 1.5s infinite',
+                    animationDelay: `${i * 0.3}s`,
+                  }}>
+                    {step}
+                  </div>
+                  {i < 3 && <div style={{ width: 20, height: 2, background: 'var(--border)', flexShrink: 0 }} />}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Result summary */}
+        {result && !isScanning && (
+          <div className="card mb-6 fade-in" style={{ background: 'var(--success-bg)', border: '1px solid #bbf7d0' }}>
+            <div style={{ fontWeight: 700, marginBottom: 8, color: 'var(--success)' }}>
+              ✅ Pipeline Complete
+            </div>
+            <div style={{ fontSize: 13.5 }}>
+              <strong>{result.transactions_ingested}</strong> transactions ingested → {' '}
+              <strong>{result.message}</strong>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="card mb-6" style={{ background: 'var(--danger-bg)', border: '1px solid #fecaca' }}>
+            <div style={{ fontWeight: 600, color: 'var(--danger)', fontSize: 13.5 }}>
+              ❌ Error: {error}
+            </div>
+            <div className="text-sm text-muted mt-2">Is the backend server running on port 8000?</div>
+          </div>
+        )}
+
         {/* Supported formats */}
         <div className="grid-3 mb-6">
           {[
-            { icon: FileText, label: 'CSV Files', desc: 'Transaction exports', color: '#2563eb' },
-            { icon: FileText, label: 'Excel Files', desc: 'Invoices & billing',  color: '#16a34a' },
-            { icon: FileText, label: 'PDF Files', desc: 'Scanned documents',    color: '#dc2626' },
-          ].map(({ icon: Icon, label, desc, color }) => (
+            { label: 'CSV Files', desc: 'Transaction exports', color: '#2563eb' },
+            { label: 'JSON Files', desc: 'API/system exports', color: '#16a34a' },
+            { label: 'Sample Data', desc: 'Use backend/data/sample_transactions.csv', color: '#7c3aed' },
+          ].map(({ label, desc, color }) => (
             <div className="card-sm flex items-center gap-3" key={label}>
               <div style={{
                 width: 40, height: 40, borderRadius: 8,
                 background: `${color}15`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                flexShrink: 0,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
               }}>
-                <Icon size={18} color={color} />
+                <FileText size={18} color={color} />
               </div>
               <div>
                 <div className="font-semibold" style={{ fontSize: 13 }}>{label}</div>
@@ -108,13 +162,9 @@ export default function DataUpload() {
         </div>
 
         {/* Uploaded files */}
-        <div className="card">
-          <h2 className="font-bold mb-4" style={{ fontSize: 15 }}>Recent Uploads</h2>
-          {uploadedFiles.length === 0 ? (
-            <div className="text-center text-muted" style={{ padding: '24px 0' }}>
-              No files uploaded yet.
-            </div>
-          ) : (
+        {uploadedFiles.length > 0 && (
+          <div className="card">
+            <h2 className="font-bold mb-4" style={{ fontSize: 15 }}>Uploaded Files</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {uploadedFiles.map((file, idx) => (
                 <div
@@ -132,11 +182,11 @@ export default function DataUpload() {
                     <div className="font-semibold" style={{ fontSize: 13 }}>{file.name}</div>
                     <div className="text-sm text-muted">{file.size} · {file.date}</div>
                   </div>
-                  {file.status === 'success' ? (
-                    <CheckCircle size={17} color="var(--success)" />
-                  ) : (
-                    <AlertCircle size={17} color="var(--danger)" />
+                  {file.status === 'uploading' && (
+                    <span className="badge badge-primary" style={{ animation: 'pulse 1s infinite' }}>Uploading…</span>
                   )}
+                  {file.status === 'success' && <CheckCircle size={17} color="var(--success)" />}
+                  {file.status === 'error' && <AlertCircle size={17} color="var(--danger)" />}
                   <button
                     className="btn btn-ghost btn-sm"
                     id={`remove-file-${idx}`}
@@ -148,8 +198,8 @@ export default function DataUpload() {
                 </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )
